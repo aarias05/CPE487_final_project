@@ -1,0 +1,14 @@
+# Vivado project folder (rebuild it with create_project.tcl)
+vivado/
+.Xil/
+*.jou
+*.log
+*.str
+*.backup.*
+
+# Simulation / build output
+sim/out/
+build/out/
+xsim.dir/
+*.wdb
+*.pb
