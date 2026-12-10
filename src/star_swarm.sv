@@ -1,13 +1,18 @@
 //------------------------------------------------------------------------------
-// star_swarm.sv  (TOP LEVEL, LAYER 1)              OWNER: Person A (Graphics/Top)
+// star_swarm.sv  (TOP LEVEL, LAYERS 1-3)           OWNER: Person A (Graphics/Top)
 //
 // Layer 1: moving starfield background + a rocket that moves and shoots.
+// Layer 2: a 5 x 8 alien formation that sways across the top.
+// Layer 3: the missile destroys aliens, score on the 7-segment display,
+//          a new wave appears ~2 s after the last alien is shot.
 //
 //   BTNL / BTNR / BTNU / BTND : move rocket left / right / up / down
 //   BTNC                      : fire
-//   CPU RESET                 : put the rocket back at the start
+//   CPU RESET                 : score 0, wave 1, fresh formation, rocket home
 //   VGA                       : 800 x 600 @ 60 Hz
+//   7-segment                 : [ ][wave][  score  ]
 //   LED15..LED11              : show which buttons are pressed (U, D, L, R, C)
+//   LED0                      : missile in flight
 //
 // Everything runs on ONE clock (40 MHz pixel clock); once-per-frame work uses
 // the one-clock pulse frame_tick.
@@ -27,6 +32,9 @@ module star_swarm (
     output logic [3:0]  VGA_blue,
     output logic        VGA_hsync,
     output logic        VGA_vsync,
+
+    output logic [7:0]  SEG7_anode,
+    output logic [6:0]  SEG7_seg,
 
     output logic [15:0] LED
 );
@@ -71,10 +79,11 @@ module star_swarm (
     btn_debounce db_r (.clk(pxl_clk), .btn_in(btnr), .btn_out(b_r));
 
     //--------------------------------------------------------------------------
-    // Rocket (player) -- always enabled in Layer 1, nothing to hit yet
+    // Rocket (player)
     //--------------------------------------------------------------------------
     logic [10:0] ship_x, ship_y, missile_x, missile_y;
     logic        missile_active, fire_pulse;
+    logic        missile_hit;
 
     player ply (
         .clk           (pxl_clk),
@@ -86,7 +95,7 @@ module star_swarm (
         .btn_u         (b_u),
         .btn_d         (b_d),
         .btn_fire      (b_c),
-        .missile_hit   (1'b0),
+        .missile_hit   (missile_hit),
         .ship_x        (ship_x),
         .ship_y        (ship_y),
         .missile_active(missile_active),
@@ -96,17 +105,79 @@ module star_swarm (
     );
 
     //--------------------------------------------------------------------------
+    // Aliens (Layer 2 formation, Layer 3 collisions)
+    //--------------------------------------------------------------------------
+    logic [10:0] swarm_x, swarm_y, boom_x, boom_y;
+    logic [39:0] formation;
+    logic        boom_active, kill_pulse, wave_clear, new_wave;
+    logic [3:0]  boom_timer;
+    logic [11:0] kill_points;
+
+    alien_swarm aliens (
+        .clk           (pxl_clk),
+        .frame_tick    (frame_tick),
+        .new_wave      (new_wave),
+        .missile_active(missile_active),
+        .missile_x     (missile_x),
+        .missile_y     (missile_y),
+        .swarm_x       (swarm_x),
+        .swarm_y       (swarm_y),
+        .formation     (formation),
+        .boom_active   (boom_active),
+        .boom_x        (boom_x),
+        .boom_y        (boom_y),
+        .boom_timer    (boom_timer),
+        .missile_hit   (missile_hit),
+        .kill_pulse    (kill_pulse),
+        .kill_points   (kill_points),
+        .wave_clear    (wave_clear)
+    );
+
+    //--------------------------------------------------------------------------
+    // Score (Layer 3)
+    //--------------------------------------------------------------------------
+    logic [23:0] score;
+    logic [3:0]  wave_num;
+
+    score_keeper keeper (
+        .clk        (pxl_clk),
+        .rst        (rst),
+        .frame_tick (frame_tick),
+        .kill_pulse (kill_pulse),
+        .kill_points(kill_points),
+        .wave_clear (wave_clear),
+        .score      (score),
+        .wave_num   (wave_num),
+        .new_wave   (new_wave)
+    );
+
+    score_display seg7 (
+        .clk     (pxl_clk),
+        .score   (score),
+        .wave_num(wave_num),
+        .anode   (SEG7_anode),
+        .seg     (SEG7_seg)
+    );
+
+    //--------------------------------------------------------------------------
     // Video
     //--------------------------------------------------------------------------
     renderer draw (
         .pixel_row     (pixel_row),
         .pixel_col     (pixel_col),
         .frame_cnt     (frame_cnt),
+        .swarm_x       (swarm_x),
+        .swarm_y       (swarm_y),
+        .formation     (formation),
         .missile_active(missile_active),
         .missile_x     (missile_x),
         .missile_y     (missile_y),
         .ship_x        (ship_x),
         .ship_y        (ship_y),
+        .boom_active   (boom_active),
+        .boom_x        (boom_x),
+        .boom_y        (boom_y),
+        .boom_timer    (boom_timer),
         .red           (r_in),
         .green         (g_in),
         .blue          (b_in)
@@ -128,7 +199,7 @@ module star_swarm (
     assign VGA_vsync = vsync;
 
     //--------------------------------------------------------------------------
-    // LEDs: button test
+    // LEDs: button test + missile
     //--------------------------------------------------------------------------
     assign LED[15:11] = {b_u, b_d, b_l, b_r, b_c};
     assign LED[10:1]  = '0;
