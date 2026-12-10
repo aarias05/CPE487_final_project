@@ -1,10 +1,6 @@
-//------------------------------------------------------------------------------
-// btn_debounce.sv                                  OWNER: Person B (Player/Control)
-//
-// Synchronizes a raw push-button into the clock domain (2 flip-flops) and then
-// only lets the output change after the input has been stable for 2^CNT_BITS
-// clock cycles.  With a 40 MHz pixel clock, CNT_BITS = 19 gives ~13 ms.
-//------------------------------------------------------------------------------
+// btn_debounce.sv - button synchronizer + debounce (~13 ms at 40 MHz)
+// Amy
+
 module btn_debounce #(
     parameter int CNT_BITS = 19
 ) (

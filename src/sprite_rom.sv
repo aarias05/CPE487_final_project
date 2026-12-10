@@ -1,17 +1,6 @@
-//------------------------------------------------------------------------------
-// sprite_rom.sv                                    OWNER: Person A (Graphics/Top)
-//
-// 16 x 12 one-bit bitmaps for every sprite in the game (original artwork).
-// Bit 15 is the LEFT-most pixel of the row.  The renderer draws them 2x.
-//
-//   id 0 = player ship
-//   id 1 = ghost (2 frames: arms up / arms down, hem flutters)
-//   id 4 = explosion
-//
-// The ghost's eyes are NOT in this bitmap: renderer.sv paints them on top
-// (sprite columns 2-5 and 10-13, rows 3-6) so the pupils can move.
-//
-//------------------------------------------------------------------------------
+// sprite_rom.sv - 16x12 sprite bitmaps (bit 15 = leftmost pixel)
+// Sankalp
+
 module sprite_rom (
     input  logic [2:0]  id,
     input  logic        frame,    // animation frame
@@ -22,7 +11,6 @@ module sprite_rom (
     always_comb begin
         bits = 16'h0000;
         case (id)
-            //------------------------------------------------------------------
             3'd0: case (row)                     // player ship
                 4'd0:  bits = 16'b0000000110000000;
                 4'd1:  bits = 16'b0000000110000000;
@@ -38,7 +26,6 @@ module sprite_rom (
                 4'd11: bits = 16'b0100000000000010;
                 default: bits = 16'h0000;
             endcase
-            //------------------------------------------------------------------
             3'd1: if (!frame) case (row)         // ghost, frame A: arms up
                 4'd0:  bits = 16'b0000011111100000;
                 4'd1:  bits = 16'b0001111111111000;
@@ -69,7 +56,6 @@ module sprite_rom (
                 4'd11: bits = 16'b0010001000010100;
                 default: bits = 16'h0000;
             endcase
-            //------------------------------------------------------------------
             3'd4: case (row)                     // explosion
                 4'd1:  bits = 16'b0001000100010000;
                 4'd2:  bits = 16'b0000100100100000;

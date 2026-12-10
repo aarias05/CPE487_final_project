@@ -1,14 +1,6 @@
-//------------------------------------------------------------------------------
-// player.sv                                        OWNER: Person B (Player/Control)
-//
-// The player's ship and its missile.
-//   BTNL / BTNR  : move left / right
-//   BTNU / BTND  : move up / down (inside the bottom "flight zone")
-//   BTNC         : fire (one missile on screen at a time, one shot per press)
-//
-// Positions are the TOP-LEFT corner of the 32x24 ship sprite (16x12 drawn 2x).
-// Everything moves once per video frame (frame_tick = 60 times per second).
-//------------------------------------------------------------------------------
+// player.sv - rocket movement and missile
+// Amy
+
 module player #(
     parameter logic [10:0] X_MIN         = 11'd8,
     parameter logic [10:0] X_MAX         = 11'd760,  // 800 - 32 - 8
@@ -44,7 +36,7 @@ module player #(
     logic fire_prev = 1'b0;
     logic fire_req  = 1'b0;   // remembers a button press until the next frame
 
-    // registers behind the outputs (initial values = power-up state)
+    // output registers
     logic [10:0] sx = X_START, sy = Y_START;
     logic        m_on = 1'b0, fire_q = 1'b0;
     logic [10:0] mx = '0, my = '0;
@@ -67,9 +59,7 @@ module player #(
             fire_req <= 1'b0;
         end
         else if (frame_tick) begin
-            //------------------------------------------------------------------
-            // Ship movement (4 directions, clamped to the flight zone)
-            //------------------------------------------------------------------
+            // move the ship
             if (enable) begin
                 if (btn_l && !btn_r) begin
                     if (sx > X_MIN + SPEED_X) sx <= sx - SPEED_X;
@@ -90,9 +80,7 @@ module player #(
                 end
             end
 
-            //------------------------------------------------------------------
-            // Missile: launch from the ship's nose, then fly straight up
-            //------------------------------------------------------------------
+            // missile
             if (m_on) begin
                 if (my <= MISSILE_SPEED) m_on <= 1'b0;          // off the top
                 else                     my   <= my - MISSILE_SPEED;
@@ -106,11 +94,10 @@ module player #(
             fire_req <= 1'b0;
         end
 
-        // catch the rising edge of the fire button at full clock rate.  This is
-        // written AFTER the frame_tick block so a press on that exact clock is kept.
+        // fire button edge (after the frame block so a press isn't lost)
         if (btn_fire && !fire_prev && enable && !respawn) fire_req <= 1'b1;
 
-        // alien_swarm tells us the missile hit something (arrives 1 clk after frame_tick)
+        // missile hit something
         if (missile_hit) m_on <= 1'b0;
     end
 

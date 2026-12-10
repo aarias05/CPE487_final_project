@@ -1,4 +1,4 @@
-# Sets up the Vivado project for Layer 1 (Nexys A7-100T) and leaves it open.
+# Sets up the Vivado project (Nexys A7-100T)
 # In Vivado: Tools > Run Tcl Script... and pick this file, or
 #            vivado -source create_project.tcl
 set root [file dirname [file normalize [info script]]]

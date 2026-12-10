@@ -1,11 +1,6 @@
-//------------------------------------------------------------------------------
-// score_keeper.sv  (LAYER 3)                       OWNER: Person B (Player/Control)
-//
-// Keeps the score as 6 BCD digits (so the 7-segment display needs no
-// division), counts waves, and rebuilds the formation ~2 s after the last
-// alien is shot.  Layer 4's game_fsm.sv will take over this job (and add
-// lives and game over).
-//------------------------------------------------------------------------------
+// score_keeper.sv - BCD score and wave counter
+// Amy
+
 module score_keeper #(
     parameter logic [7:0] CLEAR_FRAMES = 8'd120    // pause before the next wave
 ) (
@@ -30,7 +25,7 @@ module score_keeper #(
     assign wave_num = wave_q;
     assign new_wave = nw_q;
 
-    // 6-digit BCD + 3-digit BCD: add digit by digit, carry when a digit > 9
+    // BCD add
     function automatic logic [23:0] bcd_add(input logic [23:0] a, input logic [11:0] b);
         logic [23:0] bb;
         logic [23:0] r;
@@ -62,7 +57,7 @@ module score_keeper #(
         else begin
             if (kill_pulse) score_q <= bcd_add(score_q, kill_points);
 
-            // all aliens gone: wait CLEAR_FRAMES frames, then the next wave
+            // all ghosts gone -> next wave
             if (frame_tick) begin
                 if (wave_clear) begin
                     timer <= timer + 8'd1;

@@ -1,4 +1,4 @@
-## star_swarm.xdc (LAYERS 1-3) -- Nexys A7-100T: clock, reset, buttons, VGA, 7-segment, LEDs
+## star_swarm.xdc - Nexys A7-100T pins
 
 ## 100 MHz clock
 set_property -dict { PACKAGE_PIN E3  IOSTANDARD LVCMOS33 } [get_ports { clk_in }];
@@ -49,7 +49,7 @@ set_property -dict { PACKAGE_PIN V12 IOSTANDARD LVCMOS33 } [get_ports { LED[14] 
 set_property -dict { PACKAGE_PIN V11 IOSTANDARD LVCMOS33 } [get_ports { LED[15] }];
 
 
-## 7-segment display (Layer 3)
+## 7-segment display
 set_property -dict { PACKAGE_PIN L18 IOSTANDARD LVCMOS33 } [get_ports { SEG7_seg[0] }];
 set_property -dict { PACKAGE_PIN T11 IOSTANDARD LVCMOS33 } [get_ports { SEG7_seg[1] }];
 set_property -dict { PACKAGE_PIN P15 IOSTANDARD LVCMOS33 } [get_ports { SEG7_seg[2] }];

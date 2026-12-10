@@ -1,12 +1,6 @@
-//------------------------------------------------------------------------------
-// score_display.sv  (LAYER 3)                      OWNER: Person B (Player/Control)
-//
-// 8-digit version of Lab 5/6's leddec16, driven by its own refresh counter.
-//
-//   digit 7     : blank (Layer 4 will show lives here)
-//   digit 6     : wave number
-//   digits 5..0 : score (BCD, leading zeros blanked)
-//------------------------------------------------------------------------------
+// score_display.sv - 8 digit 7-seg driver, based on leddec16 from lab 5/6
+// Amy
+
 module score_display (
     input  logic        clk,          // 40 MHz
     input  logic [23:0] score,        // 6 BCD digits

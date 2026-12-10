@@ -1,22 +1,6 @@
-//------------------------------------------------------------------------------
-// star_swarm.sv  (TOP LEVEL, LAYERS 1-3)           OWNER: Person A (Graphics/Top)
-//
-// Layer 1: moving starfield background + a rocket that moves and shoots.
-// Layer 2: a 5 x 8 alien formation that sways across the top.
-// Layer 3: the missile destroys aliens, score on the 7-segment display,
-//          a new wave appears ~2 s after the last alien is shot.
-//
-//   BTNL / BTNR / BTNU / BTND : move rocket left / right / up / down
-//   BTNC                      : fire
-//   CPU RESET                 : score 0, wave 1, fresh formation, rocket home
-//   VGA                       : 800 x 600 @ 60 Hz
-//   7-segment                 : [ ][wave][  score  ]
-//   LED15..LED11              : show which buttons are pressed (U, D, L, R, C)
-//   LED0                      : missile in flight
-//
-// Everything runs on ONE clock (40 MHz pixel clock); once-per-frame work uses
-// the one-clock pulse frame_tick.
-//------------------------------------------------------------------------------
+// star_swarm.sv - top level for the star swarm game
+// Sankalp
+
 module star_swarm (
     input  logic        clk_in,        // 100 MHz
     input  logic        cpu_resetn,    // active-low reset button
@@ -39,9 +23,7 @@ module star_swarm (
     output logic [15:0] LED
 );
 
-    //--------------------------------------------------------------------------
     // Clock, reset, frame tick
-    //--------------------------------------------------------------------------
     logic pxl_clk;                     // 40 MHz (clk_wiz_0 from Lab 6)
 
     clk_wiz_0 clk_wiz_inst_0 (
@@ -68,9 +50,7 @@ module star_swarm (
     end
     assign frame_tick = vsync_d & ~vsync;   // start of vertical sync = end of a frame
 
-    //--------------------------------------------------------------------------
     // Buttons
-    //--------------------------------------------------------------------------
     logic b_c, b_u, b_d, b_l, b_r;
     btn_debounce db_c (.clk(pxl_clk), .btn_in(btnc), .btn_out(b_c));
     btn_debounce db_u (.clk(pxl_clk), .btn_in(btnu), .btn_out(b_u));
@@ -78,9 +58,7 @@ module star_swarm (
     btn_debounce db_l (.clk(pxl_clk), .btn_in(btnl), .btn_out(b_l));
     btn_debounce db_r (.clk(pxl_clk), .btn_in(btnr), .btn_out(b_r));
 
-    //--------------------------------------------------------------------------
     // Rocket (player)
-    //--------------------------------------------------------------------------
     logic [10:0] ship_x, ship_y, missile_x, missile_y;
     logic        missile_active, fire_pulse;
     logic        missile_hit;
@@ -104,9 +82,7 @@ module star_swarm (
         .fire_pulse    (fire_pulse)
     );
 
-    //--------------------------------------------------------------------------
-    // Aliens (Layer 2 formation, Layer 3 collisions)
-    //--------------------------------------------------------------------------
+    // Aliens
     logic [10:0] swarm_x, swarm_y, boom_x, boom_y;
     logic [39:0] formation;
     logic        boom_active, kill_pulse, wave_clear, new_wave;
@@ -133,9 +109,7 @@ module star_swarm (
         .wave_clear    (wave_clear)
     );
 
-    //--------------------------------------------------------------------------
-    // Score (Layer 3)
-    //--------------------------------------------------------------------------
+    // Score
     logic [23:0] score;
     logic [3:0]  wave_num;
 
@@ -159,9 +133,7 @@ module star_swarm (
         .seg     (SEG7_seg)
     );
 
-    //--------------------------------------------------------------------------
     // Video
-    //--------------------------------------------------------------------------
     renderer draw (
         .pixel_row     (pixel_row),
         .pixel_col     (pixel_col),
@@ -198,9 +170,7 @@ module star_swarm (
     );
     assign VGA_vsync = vsync;
 
-    //--------------------------------------------------------------------------
     // LEDs: button test + missile
-    //--------------------------------------------------------------------------
     assign LED[15:11] = {b_u, b_d, b_l, b_r, b_c};
     assign LED[10:1]  = '0;
     assign LED[0]     = missile_active;

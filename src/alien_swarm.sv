@@ -1,21 +1,6 @@
-//------------------------------------------------------------------------------
-// alien_swarm.sv  (LAYERS 2 + 3)                   OWNER: Person C (Enemies)
-//
-// Layer 2: a 5 x 8 formation that sways left and right across the top.
-// Layer 3: the player's missile can hit aliens -> alien disappears, a small
-//          explosion is shown, and points are reported for the score.
-// (Layer 4 will add aliens diving out of the formation and dropping bombs.)
-//
-// Screen layout of the formation (all sizes in pixels):
-//   cell = 64 wide x 32 tall, alien sprite = 32 x 24 (16x12 bitmap drawn 2x)
-//   alien (row r, col c) top-left = (swarm_x + 64*c, swarm_y + 32*r)
-//   Using powers of two means the column/row of any pixel is just a bit-slice.
-//
-// Rows:  0 = gold ghosts   1 = violet ghosts   2..4 = green ghosts
-//
-// All coordinates are 11-bit unsigned and wrap mod 2048, so a test like
-// (a - b) < size works even when a < b (the difference becomes huge).
-//------------------------------------------------------------------------------
+// alien_swarm.sv - ghost formation and missile hits
+// Amy
+
 module alien_swarm (
     input  logic        clk,
     input  logic        frame_tick,
@@ -41,17 +26,13 @@ module alien_swarm (
     output logic        wave_clear      // level: every alien is dead
 );
 
-    //--------------------------------------------------------------------------
     // constants
-    //--------------------------------------------------------------------------
     localparam logic [10:0] SWARM_X_MIN   = 11'd32;
     localparam logic [10:0] SWARM_X_MAX   = 11'd288;   // 800 - 32 - (7*64 + 32)
     localparam logic [10:0] SWARM_X_START = 11'd160;
     localparam logic [10:0] SWARM_Y       = 11'd64;
 
-    //--------------------------------------------------------------------------
-    // state (initial values = power-up state; new_wave also resets them)
-    //--------------------------------------------------------------------------
+    // state
     logic [39:0] alive     = '1;
     logic        swarm_dir = 1'b1;          // 1 = moving right
     logic [10:0] sx        = SWARM_X_START;
@@ -81,9 +62,7 @@ module alien_swarm (
         endcase
     endfunction
 
-    //--------------------------------------------------------------------------
-    // Layer 3: does the missile tip sit on a live alien?  (combinational)
-    //--------------------------------------------------------------------------
+    // missile vs formation
     logic [10:0] m_rx, m_ry;
     logic [5:0]  m_idx;
     logic        m_hit;
@@ -97,9 +76,7 @@ module alien_swarm (
                 alive[m_idx];
     end
 
-    //--------------------------------------------------------------------------
     // per-frame update
-    //--------------------------------------------------------------------------
     always_ff @(posedge clk) begin
         mhit_q <= 1'b0;
         kill_q <= 1'b0;
@@ -111,7 +88,7 @@ module alien_swarm (
             btmr      <= '0;
         end
         else if (frame_tick) begin
-            // Layer 2: sway one pixel per frame, turn around at the edges
+            // sway one pixel per frame, turn around at the edges
             if (swarm_dir) begin
                 if (sx >= SWARM_X_MAX) swarm_dir <= 1'b0;
                 else                   sx        <= sx + 11'd1;
@@ -123,7 +100,7 @@ module alien_swarm (
 
             if (btmr != 4'd0) btmr <= btmr - 4'd1;
 
-            // Layer 3: missile hits an alien
+            // missile hits an alien
             if (m_hit) begin
                 alive[m_idx] <= 1'b0;
                 mhit_q       <= 1'b1;

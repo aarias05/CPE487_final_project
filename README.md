@@ -25,22 +25,22 @@ The `vivado/` folder is generated and is not committed (see `.gitignore`), so ev
 
 ## Files and owners
 
-| File | Owner | What it does |
+| File | Who | What it does |
 |---|---|---|
-| `src/star_swarm.sv` | A | top level; makes `frame_tick` (one pulse per video frame) |
-| `src/renderer.sv` | A | pixel colours: stars, missile, ship |
-| `src/sprite_rom.sv` | A | ship bitmap (alien sprites come in Layer 2) |
-| `src/vga_sync.sv`, `src/clk_wiz_0.sv`, `src/clk_wiz_0_clk_wiz.sv` | A | from Lab 6 (40 MHz pixel clock, 800×600 timing) |
-| `src/btn_debounce.sv` | B | button synchronizer + debouncer |
-| `src/player.sv` | B | rocket movement and missile |
-| `constraints/star_swarm.xdc` | A | clock, reset, buttons, VGA, LEDs |
+| `src/star_swarm.sv` | Sankalp | top level; makes `frame_tick` (one pulse per video frame) |
+| `src/renderer.sv` | Sankalp | pixel colours: stars, missile, ship |
+| `src/sprite_rom.sv` | Sankalp | ship bitmap (alien sprites come in Layer 2) |
+| `src/vga_sync.sv`, `src/clk_wiz_0.sv`, `src/clk_wiz_0_clk_wiz.sv` | Sankalp | from Lab 6 (40 MHz pixel clock, 800×600 timing) |
+| `src/btn_debounce.sv` | Amy | button synchronizer + debouncer |
+| `src/player.sv` | Amy | rocket movement and missile |
+| `constraints/star_swarm.xdc` | Sankalp | clock, reset, buttons, VGA, LEDs |
 
 Everything runs on one clock, the 40 MHz pixel clock. Anything that should happen once per frame checks `frame_tick`.
 
 ## Planned layers
 
 1. **Layer 1:** moving background + rocket ✅
-2. **Layer 2:** alien formation that sways across the top (Person C)
+2. **Layer 2:** alien formation that sways across the top (Amy)
 3. **Layer 3:** shooting aliens, collisions, score on the 7-segment display
 4. **Layer 4:** diving aliens and bombs, lives, game state machine
 5. **Layer 5:** sound effects through the Pmod I2S2, on-screen text
